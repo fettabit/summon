@@ -8,27 +8,32 @@ pub fn score(query: &str, candidate: &str) -> Option<i32> {
     let mut total = 0;
     // A. make a variable previous_matched that starts with false
     let mut previous_matched = false;
+    let mut previous = ' ';
     for c in candidate.chars() {
         // 3. go through each letter of the candidate
         if Some(c) == waiting_for {
             waiting_for = letters.next();
             total += 1;
-            // B. if previous_matched is true, add 1 more to total
-            if previous_matched {
+            if previous == ' ' {
+                // checks to make sure first char is space?
                 total += 1;
             }
-            // C. this letter matched, so set previous_matched to true
-            previous_matched = true;
+            if previous_matched {
+                // "side by side"
+                // B. if previous_matched is true, add 2 more to total
+                total += 2;
+            }
+            previous_matched = true; // C. this letter matched, so set previous_matched to true
         } else {
-            // D. this letter didn't match, so set the previous_matched to false
-            previous_matched = false;
+            previous_matched = false; // D. this letter didn't match, so set the previous_matched to false
         }
+        previous = c;
     }
     if waiting_for.is_none() {
-        Some(total)
+        Some(total) // nothing left to wait for? Some(total). Otherwise None
     } else {
         None
-    } // nothing left to wait for? Some(total). Otherwise None
+    }
 }
 
 #[cfg(test)]
@@ -55,5 +60,12 @@ mod tests {
         let steam = score("st", "Steam");
         let sublime = score("st", "Sublime Text");
         assert!(steam > sublime);
+    }
+
+    #[test]
+    fn ranks_word_starts_higher() {
+        let steam = score("s", "Steam");
+        let discord = score("s", "Discord");
+        assert!(steam > discord);
     }
 }
