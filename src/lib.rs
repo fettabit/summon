@@ -15,7 +15,7 @@ pub fn score(query: &str, candidate: &str) -> Option<i32> {
             waiting_for = letters.next();
             total += 1;
             if previous == ' ' {
-                // checks to make sure first char is space?
+                // checks the character just before the one `c` is on; adds a point if it starts a word.
                 total += 1;
             }
             if previous_matched {
