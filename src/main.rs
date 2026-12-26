@@ -7,11 +7,15 @@ slint::slint! {
         height: 400px;
         forward-focus: search;
         in property <[string]> results: ["Firefox", "Steam", "Discord", "Task Scheduler"];
+        callback query-changed(string);
 
         VerticalBox {
             alignment: start;
             search := LineEdit {
                 placeholder-text: "Search apps";
+                edited(text) => {
+                    root.query-changed(text);
+                }
             }
             for name in results: Text {
                 text: name;
@@ -22,5 +26,8 @@ slint::slint! {
 
 fn main() {
     let window = AppWindow::new().unwrap();
+    window.on_query_changed(|query| {
+        println!("you typed: {query}");
+    });
     window.run().unwrap();
 }
