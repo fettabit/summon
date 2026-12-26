@@ -6,11 +6,15 @@ slint::slint! {
         width: 600px;
         height: 400px;
         forward-focus: search;
+        in property <[string]> results: ["Firefox", "Steam", "Discord", "Task Scheduler"];
 
         VerticalBox {
             alignment: start;
             search := LineEdit {
                 placeholder-text: "Search apps";
+            }
+            for name in results: Text {
+                text: name;
             }
         }
     }
