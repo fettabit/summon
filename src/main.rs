@@ -27,7 +27,8 @@ slint::slint! {
 fn main() {
     let window = AppWindow::new().unwrap();
     window.on_query_changed(|query| {
-        println!("you typed: {query}");
+        let result = summon::score(&query, "Steam");
+        println!("{query}: {result:?}");
     });
     window.run().unwrap();
 }

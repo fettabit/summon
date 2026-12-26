@@ -36,6 +36,21 @@ pub fn score(query: &str, candidate: &str) -> Option<i32> {
     }
 }
 
+pub fn search(query: &str, names: &[&str]) -> Vec<String> {
+    // 1. make an empty list called results
+    let mut results = Vec::new();
+    // 2. go through each name in names
+    for name in names {
+        // 3. does this name match the query?
+        if score(query, name).is_some() {
+            results.push(name.to_string());
+        }
+    }
+    // 4. if yes, add it to results
+    // 5. hand back results
+    results
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -67,5 +82,11 @@ mod tests {
         let steam = score("s", "Steam");
         let discord = score("s", "Discord");
         assert!(steam > discord);
+    }
+
+    #[test]
+    fn search_keeps_only_matches() {
+        let names = ["Firefox", "Steam", "Discord"];
+        assert_eq!(search("st", &names), ["Steam"]);
     }
 }
