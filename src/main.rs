@@ -8,6 +8,7 @@ slint::slint! {
         forward-focus: search;
         in property <[string]> results;
         callback query-changed(string);
+        callback hide-requested();
 
         VerticalBox {
             alignment: start;
@@ -15,6 +16,13 @@ slint::slint! {
                 placeholder-text: "Search apps";
                 edited(text) => {
                     root.query-changed(text);
+                }
+                key-pressed(event) => {
+                    if (event.text == Key.Escape) {
+                        root.hide-requested();
+                        return EventResult.accept;
+                    }
+                    return EventResult.reject;
                 }
             }
             for name in results: Text {
@@ -41,6 +49,14 @@ fn main() {
         }
         // d. show rows in the window
         app_window.set_results(slint::ModelRc::new(slint::VecModel::from(rows)));
+    });
+    // a. make a second weak handle, called weak_for_hide
+    let weak_for_hide = window.as_weak();
+    window.on_hide_requested(move || {
+        // b. get the window from weak_for_hide, call it app_window
+        let app_window = weak_for_hide.unwrap();
+        // c. hide it
+        app_window.hide().unwrap();
     });
     window.invoke_query_changed(slint::SharedString::from(""));
     window.run().unwrap();
