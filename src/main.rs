@@ -24,11 +24,23 @@ slint::slint! {
     }
 }
 
+const APPS: [&str; 4] = ["Firefox", "Steam", "Discord", "Task Scheduler"];
+
 fn main() {
     let window = AppWindow::new().unwrap();
-    window.on_query_changed(|query| {
-        let result = summon::score(&query, "Steam");
-        println!("{query}: {result:?}");
+    let weak_window = window.as_weak();
+    window.on_query_changed(move |query| {
+        let app_window = weak_window.unwrap();
+        let results = summon::search(&query, &APPS);
+        // a. make an empty list called rows
+        let mut rows = Vec::new();
+        // b. go through each name in results
+        for name in results {
+            // c. add the name to rows, as Slint text
+            rows.push(slint::SharedString::from(name));
+        }
+        // d. show rows in the window
+        app_window.set_results(slint::ModelRc::new(slint::VecModel::from(rows)));
     });
     window.run().unwrap();
 }
