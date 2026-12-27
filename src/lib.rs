@@ -41,14 +41,23 @@ pub fn search(query: &str, names: &[&str]) -> Vec<String> {
     let mut results = Vec::new();
     // 2. go through each name in names
     for name in names {
-        // 3. does this name match the query?
-        if score(query, name).is_some() {
-            results.push(name.to_string());
+        // 3. does this name match? if yes, call its score `points`
+        if let Some(points) = score(query, name) {
+            // 4. add points and name to results, as a pair
+            results.push((points, name.to_string()));
         }
     }
-    // 4. if yes, add it to results
-    // 5. hand back results
-    results
+    // 5. sort results, highest points first
+    results.sort_by_key(|pair| std::cmp::Reverse(pair.0));
+    // 6a. make an empty list called only_names
+    let mut only_names = Vec::new();
+    // 6b. go through each pair in results, keeping just the name
+    for (_, name) in results {
+        // 6c. add the name to only_names
+        only_names.push(name);
+    }
+    // 6d. hand back only_names
+    only_names
 }
 
 #[cfg(test)]
@@ -88,5 +97,11 @@ mod tests {
     fn search_keeps_only_matches() {
         let names = ["Firefox", "Steam", "Discord"];
         assert_eq!(search("st", &names), ["Steam"]);
+    }
+
+    #[test]
+    fn search_puts_best_match_first() {
+        let names = ["Discord", "Steam"];
+        assert_eq!(search("s", &names), ["Steam", "Discord"]);
     }
 }
