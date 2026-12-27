@@ -6,7 +6,7 @@ slint::slint! {
         width: 600px;
         height: 400px;
         forward-focus: search;
-        in property <[string]> results: ["Firefox", "Steam", "Discord", "Task Scheduler"];
+        in property <[string]> results;
         callback query-changed(string);
 
         VerticalBox {
@@ -42,5 +42,6 @@ fn main() {
         // d. show rows in the window
         app_window.set_results(slint::ModelRc::new(slint::VecModel::from(rows)));
     });
+    window.invoke_query_changed(slint::SharedString::from(""));
     window.run().unwrap();
 }
